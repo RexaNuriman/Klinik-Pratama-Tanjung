@@ -3,5 +3,6 @@
 use App\Http\Controllers\AppointmentController;
 use Illuminate\Support\Facades\Route;
 
-    Route::get('/', [AppointmentController::class, 'index'])->name('pendaftaran.index');
-    Route::post('/pendaftaran', [AppointmentController::class, 'store'])->name('pendaftaran.store');
+Route::get('/', [AppointmentController::class, 'index'])->name('home');
+Route::get('/antrean', [AppointmentController::class, 'queue'])->name('appointments.queue');
+Route::resource('appointments', AppointmentController::class)->except(['index', 'create']);

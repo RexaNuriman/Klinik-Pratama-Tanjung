@@ -10,10 +10,12 @@ class Appointment extends Model
     use HasFactory;
 
     protected $fillable = [
+        'nama_pasien',
         'poli',
         'dokter',
         'tanggal_kunjungan',
         'sesi',
+        'nomor_antrian',
         'keluhan',
     ];
 }

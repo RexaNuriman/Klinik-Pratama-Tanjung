@@ -7,7 +7,7 @@ use App\Models\Appointment;
 
 class AppointmentApiController extends Controller
 {
-    // GET /api/appointments -> Ambil semua data janji temu
+    // GET /api/appointments -> Ambil semua data booking
     public function index()
     {
         $appointments = Appointment::latest()->get();
@@ -19,7 +19,7 @@ class AppointmentApiController extends Controller
         ], 200);
     }
 
-    // GET /api/appointments/{id} -> Ambil satu data spesifik
+    // GET /api/appointments/{id} -> Ambil satu bukti booking spesifik
     public function show($id)
     {
         $appointment = Appointment::find($id);
@@ -27,7 +27,7 @@ class AppointmentApiController extends Controller
         if (!$appointment) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Data janji temu tidak ditemukan.',
+                'message' => 'Data bukti booking tidak ditemukan.',
             ], 404);
         }
 
