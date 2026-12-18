@@ -51,23 +51,46 @@
         <!-- Bottom Sheet Form Pendaftaran -->
         <div class="bg-white rounded-t-3xl -mt-10 px-6 pt-6 pb-24 flex-1 shadow-lg z-10">
             <h2 class="text-sm font-bold text-[#1e3a8a] mb-4">Pendaftaran Janji Temu-Klinik Tanjung</h2>
+        
+        @if(session('success') || session('error') || $errors->any())
+        @php
+            $notifText = session('success')
+                ?? session('error')
+                ?? $errors->first();
+            $isSuccess = session()->has('success');
+        @endphp
 
-            @if(session('success'))
-                <div class="mb-4 p-3 rounded-xl bg-green-100 text-green-700 text-xs font-medium">
-                    {{ session('success') }}
-                </div>
-            @endif
+        <div id="flash-toast"
+             class="fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center justify-between gap-3 {{ $isSuccess ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white' }}">
+            <span>{{ $notifText }}</span>
+            <button type="button" onclick="document.getElementById('flash-toast')?.remove()"
+                    class="text-white/80 hover:text-white font-bold" aria-label="Tutup">
+                ✕
+            </button>
+        </div>
 
-            @if($errors->any())
-                <div class="mb-4 p-3 rounded-xl bg-red-100 text-red-700 text-xs font-medium">
-                    <ul class="list-disc list-inside space-y-1">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+        <script>
+            setTimeout(() => {
+                const toast = document.getElementById('flash-toast');
+                if (toast) toast.remove();
+            }, 3500);
+        </script>
+    @endif
+</body>
 
+        @if (session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
+
+@if ($errors->any())
+    <div class="alert alert-warning">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
             <form action="{{ route('appointments.store') }}" method="POST" class="space-y-4">
                 @csrf
 

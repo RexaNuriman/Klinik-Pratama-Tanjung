@@ -17,5 +17,17 @@ class Appointment extends Model
         'sesi',
         'nomor_antrian',
         'keluhan',
+        'status',
+        'cancellation_reason',
+        'cancellation_note',
+        'cancelled_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_kunjungan' => 'date',
+            'cancelled_at'      => 'datetime',
+        ];
+    }
 }

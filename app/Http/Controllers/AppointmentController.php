@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Appointment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AppointmentController extends Controller
 {
@@ -50,7 +51,7 @@ class AppointmentController extends Controller
             ->orderBy('id')
             ->get();
 
-        return view('appointments.queue', compact('appointments'));
+        return view('pendaftaran', compact('appointments'));
     }
 
     // UPDATE (Form Edit Data)
@@ -75,11 +76,42 @@ class AppointmentController extends Controller
     public function destroy(Appointment $appointment)
     {
         $appointment->delete();
-
         return redirect()
             ->route('home')
             ->with('success', 'Booking berhasil dibatalkan dan dihapus.');
     }
+
+    public function cancel(Request $request, Appointment $appointment)
+{
+    if ($appointment->status === 'cancelled') {
+        return redirect()
+            ->route('home')
+            ->withErrors(['status' => 'Booking sudah dibatalkan sebelumnya.'])
+            ->with('error', 'Booking sudah dibatalkan sebelumnya.');
+    }
+
+    $validated = $request->validate([
+        'cancellation_reason' => ['required', 'string', 'max:100'],
+        'cancellation_note'   => ['nullable', 'string', 'max:500'],
+    ], [
+        'cancellation_reason.required' => 'Alasan pembatalan wajib dipilih.',
+        'cancellation_reason.max'      => 'Alasan pembatalan maksimal 100 karakter.',
+        'cancellation_note.max'        => 'Catatan tambahan maksimal 500 karakter.',
+    ]);
+
+    DB::transaction(function () use ($appointment, $validated) {
+        $appointment->update([
+            'status'              => 'cancelled',
+            'cancellation_reason' => $validated['cancellation_reason'],
+            'cancellation_note'   => $validated['cancellation_note'] ?? null,
+            'cancelled_at'        => now(),
+        ]);
+    });
+
+    return redirect()
+        ->route('home')
+        ->with('success', 'Booking #' . $appointment->id . ' berhasil dibatalkan. Silakan daftar ulang jika diperlukan.');
+}
 
     private function validateAppointment(Request $request): array
     {

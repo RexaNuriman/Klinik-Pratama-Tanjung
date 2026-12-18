@@ -144,13 +144,11 @@
                     Edit Jadwal
                 </a>
                 <span class="text-gray-300">|</span>
-                <form action="{{ route('appointments.destroy', $appointment) }}" method="POST" onsubmit="return confirm('Batalkan booking ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="text-red-600 font-semibold hover:underline">
-                        Batalkan Booking
-                    </button>
-                </form>
+                <form action="{{ route('appointments.cancel', $appointment->id) }}" method="POST">
+                @csrf
+                <input type="text" name="cancellation_reason" required placeholder="Alasan pembatalan">
+                <button type="submit">Batalkan Booking</button>
+            </form>
             </div>
         </div>
 
