@@ -4,294 +4,101 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Klinik Pratama Tanjung</title>
-    <style>
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: #eef4fa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 18px 14px;
-            color: #102a43;
-        }
-        .phone-login {
-            position: relative;
-            width: 100%;
-            max-width: 390px;
-            min-height: 700px;
-            border-radius: 32px;
-            padding: 36px 24px 28px;
-            background:
-                radial-gradient(circle at 12% 14%, rgba(255, 255, 255, 0.35) 0%, transparent 45%),
-                radial-gradient(circle at 88% 82%, rgba(13, 124, 242, 0.16) 0%, transparent 48%),
-                linear-gradient(180deg, #b8d8fb 0%, #9ec7f7 100%);
-            box-shadow: 0 18px 42px rgba(20, 54, 93, 0.14);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        /* Dekorasi stetoskop samar di latar belakang sesuai prototype */
-        .deco-stetho {
-            position: absolute;
-            font-size: 56px;
-            color: rgba(30, 96, 178, 0.16);
-            user-select: none;
-            pointer-events: none;
-            line-height: 1;
-        }
-        .deco-1 { top: 18px; left: 14px; transform: rotate(-22deg); }
-        .deco-2 { top: 24px; right: 14px; transform: rotate(24deg); }
-        .deco-3 { top: 220px; left: -8px; transform: rotate(16deg); font-size: 62px; }
-        .deco-4 { top: 235px; right: -8px; transform: rotate(-18deg); font-size: 62px; }
-        .deco-5 { bottom: 92px; left: 12px; transform: rotate(-14deg); }
-        .deco-6 { bottom: 86px; right: 12px; transform: rotate(18deg); }
-
-        .content-layer {
-            position: relative;
-            z-index: 2;
-        }
-        .avatar-hero {
-            width: 112px;
-            height: 112px;
-            margin: 6px auto 18px;
-            border-radius: 50%;
-            background: #eef5fc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 10px 24px rgba(20, 54, 93, 0.12);
-        }
-        .avatar-person {
-            width: 66px;
-            height: 66px;
-            border-radius: 50%;
-            background: #0d1624;
-            color: #eef5fc;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 34px;
-            line-height: 1;
-        }
-        .welcome-title {
-            margin: 0;
-            text-align: center;
-            font-size: 26px;
-            font-weight: 800;
-            color: #14365d;
-            letter-spacing: -0.4px;
-        }
-        .welcome-sub {
-            margin: 6px 0 22px;
-            text-align: center;
-            font-size: 12px;
-            font-weight: 500;
-            color: #3b5b7e;
-        }
-        .alert-err {
-            background: rgba(254, 226, 226, 0.95);
-            color: #991b1b;
-            border-radius: 14px;
-            padding: 10px 13px;
-            font-size: 12px;
-            margin-bottom: 14px;
-            font-weight: 600;
-        }
-        .alert-ok {
-            background: rgba(220, 252, 231, 0.95);
-            color: #166534;
-            border-radius: 14px;
-            padding: 10px 13px;
-            font-size: 12px;
-            margin-bottom: 14px;
-            font-weight: 600;
-        }
-        .field-wrap {
-            margin-bottom: 14px;
-        }
-        .field-label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            color: #14365d;
-            margin-bottom: 6px;
-        }
-        .input-pill {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #ffffff;
-            border-radius: 14px;
-            padding: 11px 14px;
-            box-shadow: 0 6px 16px rgba(20, 54, 93, 0.06);
-        }
-        .input-pill .ico {
-            color: #14365d;
-            font-size: 15px;
-            flex-shrink: 0;
-        }
-        .input-pill input {
-            border: none;
-            outline: none;
-            width: 100%;
-            font-size: 13px;
-            color: #102a43;
-            background: transparent;
-        }
-        .input-pill input::placeholder {
-            color: #94a3b8;
-        }
-        .eye-toggle {
-            border: none;
-            background: transparent;
-            color: #486581;
-            cursor: pointer;
-            font-size: 15px;
-            padding: 0 2px;
-            flex-shrink: 0;
-        }
-        .forgot-row {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 6px;
-        }
-        .forgot-link {
-            font-size: 11px;
-            font-weight: 600;
-            color: #2c4c70;
-            text-decoration: none;
-        }
-        .forgot-link:hover {
-            text-decoration: underline;
-        }
-        .btn-login {
-            width: 100%;
-            margin-top: 20px;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 13px;
-            background: #0d7cf2;
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(13, 124, 242, 0.32);
-            transition: transform 0.12s ease, background 0.15s ease;
-        }
-        .btn-login:hover {
-            background: #0969cf;
-        }
-        .btn-login:active {
-            transform: scale(0.99);
-        }
-        .register-footer {
-            position: relative;
-            z-index: 2;
-            text-align: center;
-            font-size: 11px;
-            font-weight: 600;
-            color: #2c4c70;
-            margin-top: 24px;
-        }
-        .register-footer a {
-            color: #0d7cf2;
-            font-weight: 800;
-            text-decoration: none;
-        }
-        .register-footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ file_exists(public_path('css/auth.css')) ? filemtime(public_path('css/auth.css')) : time() }}">
 </head>
-<body>
-    <div class="phone-login">
-        <span class="deco-stetho deco-1">&#129658;</span>
-        <span class="deco-stetho deco-2">&#129658;</span>
-        <span class="deco-stetho deco-3">&#129658;</span>
-        <span class="deco-stetho deco-4">&#129658;</span>
-        <span class="deco-stetho deco-5">&#129658;</span>
-        <span class="deco-stetho deco-6">&#129658;</span>
+<body class="auth-clean-body">
+    <main class="phone-frame phone-frame--login">
+        <div class="phone-decor" aria-hidden="true">
+            <svg class="steth-bg steth-bg--1" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
+            <svg class="steth-bg steth-bg--2" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
+            <svg class="steth-bg steth-bg--3" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
+            <svg class="steth-bg steth-bg--4" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
+            <svg class="steth-bg steth-bg--5" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
+        </div>
 
-        <div class="content-layer">
-            <div class="avatar-hero">
-                <div class="avatar-person">&#128100;</div>
+        <div class="phone-content">
+            <div class="login-avatar-circle">
+                <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.25c-3.3 0-8.5 1.7-8.5 4.8V21h17v-1.95c0-3.1-5.2-4.8-8.5-4.8z"/></svg>
             </div>
 
-            <h1 class="welcome-title">Selamat datang</h1>
-            <p class="welcome-sub">Silahkan login untuk melanjutkan</p>
+            <h1 class="auth-h1 auth-h1--center">Selamat datang</h1>
+            <p class="auth-sub auth-sub--center">Silahkan login untuk melanjutkan</p>
 
             @if (session('status'))
-                <div class="alert-ok">{{ session('status') }}</div>
+                <div class="auth-flash auth-flash--ok">{{ session('status') }}</div>
             @endif
-
+            @if (session('success'))
+                <div class="auth-flash auth-flash--ok">{{ session('success') }}</div>
+            @endif
+            @if (session('info'))
+                <div class="auth-flash auth-flash--info">{{ session('info') }}</div>
+            @endif
             @if ($errors->any())
-                <div class="alert-err">
-                    @foreach ($errors->all() as $error)
-                        <div>{{ $error }}</div>
-                    @endforeach
-                </div>
+                <div class="auth-flash auth-flash--err">{{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login.post') }}">
+            <form id="loginForm" action="{{ route('login.process') }}" method="POST" class="auth-form" autocomplete="off" novalidate>
                 @csrf
-
-                <div class="field-wrap">
-                    <label class="field-label" for="username">Username</label>
-                    <div class="input-pill">
-                        <span class="ico">&#128100;</span>
+                <div>
+                    <label for="username" class="auth-label">Username</label>
+                    <div class="auth-input-box">
+                        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-8 1.5-8 4.5V21h16v-2.5c0-3-4.7-4.5-8-4.5z"/></svg>
                         <input
                             id="username"
                             type="text"
                             name="username"
-                            value="{{ old('username', old('email')) }}"
+                            value="{{ old('username') }}"
                             placeholder="Masukan Username"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            autocorrect="off"
+                            spellcheck="false"
                             required
                             autofocus
                         >
                     </div>
                 </div>
 
-                <div class="field-wrap">
-                    <label class="field-label" for="password">Password</label>
-                    <div class="input-pill">
-                        <span class="ico">&#128274;</span>
+                <div>
+                    <label for="password" class="auth-label">Password</label>
+                    <div class="auth-input-box">
+                        <svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/></svg>
                         <input
                             id="password"
                             type="password"
                             name="password"
                             placeholder="Masukan Password"
+                            autocomplete="current-password"
                             required
                         >
-                        <button type="button" class="eye-toggle" onclick="toggleLoginPass()" title="Lihat/Sembunyikan Password">&#128065;</button>
+                        <button type="button" class="auth-eye-btn" data-toggle-password="password" aria-label="Tampilkan password">
+                            <svg viewBox="0 0 24 24"><path d="M12 5c-5.2 0-9.3 3.4-10.8 7 1.5 3.6 5.6 7 10.8 7s9.3-3.4 10.8-7C21.3 8.4 17.2 5 12 5zm0 11.5a4.5 4.5 0 1 1 4.5-4.5 4.5 4.5 0 0 1-4.5 4.5z"/></svg>
+                        </button>
                     </div>
-                    <div class="forgot-row">
-                        <a href="#" class="forgot-link" onclick="showForgotHint(event)">Forgot Password?</a>
-                    </div>
+                    @if (Route::has('password.request'))
+                        <a href="{{ route('password.request') }}" class="auth-forgot">Forgot Password?</a>
+                    @endif
                 </div>
 
-                <button type="submit" class="btn-login">Login</button>
+                <button type="submit" class="auth-submit">Login</button>
             </form>
-        </div>
 
-        <div class="register-footer">
-            Belum punya akun? <a href="{{ route('register') }}">Registrasi.</a>
+            <p class="auth-foot">Belum punya akun? <a href="{{ route('register') }}">Registrasi.</a></p>
         </div>
-    </div>
+    </main>
 
     <script>
-        function toggleLoginPass() {
-            const input = document.getElementById('password');
-            if (!input) return;
-            input.type = input.type === 'password' ? 'text' : 'password';
-        }
-
-        function showForgotHint(e) {
-            e.preventDefault();
-            alert('Silakan hubungi petugas Klinik Pratama Tanjung atau daftar akun baru di menu Registrasi jika lupa password.');
-        }
+        window.addEventListener("pageshow", () => {
+            const username = document.getElementById("username");
+            const password = document.getElementById("password");
+            if (username && !@json((bool) old('username'))) {
+                username.value = "";
+            }
+            if (password) {
+                password.value = "";
+            }
+        });
     </script>
+    <script src="{{ asset('js/auth.js') }}?v={{ file_exists(public_path('js/auth.js')) ? filemtime(public_path('js/auth.js')) : time() }}"></script>
 </body>
 </html>
