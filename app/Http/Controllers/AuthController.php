@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+<<<<<<< Updated upstream
 use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -113,4 +114,11 @@ class AuthController extends Controller
 
         return redirect()->route('login')->with('success', 'Anda telah keluar dari sesi.');
     }
+=======
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    //
+>>>>>>> Stashed changes
 }
