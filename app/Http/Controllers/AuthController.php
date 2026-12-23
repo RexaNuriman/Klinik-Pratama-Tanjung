@@ -19,6 +19,10 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $request->merge([
+            'login' => $request->input('login') ?? $request->input('email') ?? $request->input('username'),
+        ]);
+
         $credentials = $request->validate([
             'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
