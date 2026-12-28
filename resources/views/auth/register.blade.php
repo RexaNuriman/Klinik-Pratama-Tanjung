@@ -3,167 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Registrasi - Klinik Pratama Tanjung</title>
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ file_exists(public_path('css/auth.css')) ? filemtime(public_path('css/auth.css')) : time() }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    @php
+        $cssPath = public_path('css/auth-register.css');
+        $jsPath = public_path('js/auth-register.js');
+        $cssVer = file_exists($cssPath) ? filemtime($cssPath) : time();
+        $jsVer = file_exists($jsPath) ? filemtime($jsPath) : time();
+    @endphp
+    <link rel="stylesheet" href="{{ asset('css/auth-register.css') }}?v={{ $cssVer }}">
 </head>
-<body class="auth-clean-body">
-    <main class="phone-frame phone-frame--login">
-        <div class="phone-decor" aria-hidden="true">
-            <svg class="steth-bg steth-bg--1" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--2" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--3" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--4" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--5" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-        </div>
+<body>
+    <main class="reg-page">
+        <section class="reg-card" aria-label="Form Registrasi">
+            <header class="reg-header">
+                <h1 class="reg-title">Registrasi</h1>
+                <p class="reg-subtitle">Buat akun untuk mengakses layanan klinik dengan mudah</p>
+            </header>
 
-        <div class="phone-content">
-            <div class="login-avatar-circle">
-                <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-            </div>
-
-            <h1 class="auth-h1 auth-h1--center">Buat Akun</h1>
-            <p class="auth-sub auth-sub--center">Registrasi untuk mendaftar konsultasi klinik</p>
-
-            @if (session('status'))
-                <div class="auth-flash auth-flash--ok">{{ session('status') }}</div>
-            @endif
-            @if (session('success'))
-                <div class="auth-flash auth-flash--ok">{{ session('success') }}</div>
-            @endif
-            @if (session('info'))
-                <div class="auth-flash auth-flash--info">{{ session('info') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="auth-flash auth-flash--err">{{ $errors->first() }}</div>
+            @if ($errors->any() && !$errors->hasAny(['name', 'nik', 'email', 'phone', 'password', 'password_confirmation', 'terms']))
+                <div class="reg-alert-error" role="alert">
+                    {{ $errors->first() }}
+                </div>
             @endif
 
-            <form id="registerForm" action="{{ route('register.process') }}" method="POST" class="auth-form" autocomplete="off" novalidate>
+            <form id="registerForm" action="{{ route('register.process') }}" method="POST" class="reg-form" novalidate>
                 @csrf
 
-                <div>
-                    <label for="name" class="auth-label">Nama Lengkap</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-8 1.5-8 4.5V21h16v-2.5c0-3-4.7-4.5-8-4.5z"/></svg>
-                        <input
-                            id="name"
-                            type="text"
-                            name="name"
-                            value="{{ old('name') }}"
-                            placeholder="Masukan Nama Lengkap"
-                            autocomplete="name"
-                            required
-                        >
-                    </div>
+                <div class="reg-field">
+                    <label for="name" class="reg-label">Nama Lengkap</label>
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        placeholder="Nama Lengkap"
+                        autocomplete="name"
+                        class="reg-input {{ $errors->has('name') ? 'is-error' : '' }}"
+                        required
+                    >
+                    <p id="nameError" class="reg-error" role="alert">@error('name'){{ $message }}@enderror</p>
                 </div>
 
-                <div>
-                    <label for="username" class="auth-label">Username</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 12c-4.4 0-8 2-8 4.5V21h16v-2.5c0-2.5-3.6-4.5-8-4.5z"/></svg>
-                        <input
-                            id="username"
-                            type="text"
-                            name="username"
-                            value="{{ old('username') }}"
-                            placeholder="Masukan Username"
-                            autocomplete="username"
-                            autocapitalize="none"
-                            autocorrect="off"
-                            spellcheck="false"
-                            required
-                        >
-                    </div>
+                <div class="reg-field">
+                    <label for="nik" class="reg-label">NIK (16 Digit)</label>
+                    <input
+                        id="nik"
+                        type="text"
+                        name="nik"
+                        value="{{ old('nik') }}"
+                        placeholder="3202..."
+                        inputmode="numeric"
+                        maxlength="16"
+                        class="reg-input {{ $errors->has('nik') ? 'is-error' : '' }}"
+                        required
+                    >
+                    <p id="nikError" class="reg-error" role="alert">@error('nik'){{ $message }}@enderror</p>
                 </div>
 
-                <div>
-                    <label for="email" class="auth-label">Email</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-                        <input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value="{{ old('email') }}"
-                            placeholder="Masukan Email"
-                            autocomplete="email"
-                            autocapitalize="none"
-                            spellcheck="false"
-                            required
-                        >
-                    </div>
+                <div class="reg-field">
+                    <label for="email" class="reg-label">Email Aktif</label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="nama@email.com"
+                        autocomplete="email"
+                        class="reg-input {{ $errors->has('email') ? 'is-error' : '' }}"
+                        required
+                    >
+                    <p id="emailError" class="reg-error" role="alert">@error('email'){{ $message }}@enderror</p>
                 </div>
 
-                <div>
-                    <label for="phone" class="auth-label">No. HP / WhatsApp</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.24 1.01l-2.2 2.2z"/></svg>
-                        <input
-                            id="phone"
-                            type="tel"
-                            name="phone"
-                            value="{{ old('phone') }}"
-                            placeholder="Masukan No. HP (contoh: 081234567890)"
-                            autocomplete="tel"
-                            required
-                        >
-                    </div>
+                <div class="reg-field">
+                    <label for="phone" class="reg-label">Nomor Telepon</label>
+                    <input
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        value="{{ old('phone') }}"
+                        placeholder="08xxxxxxxxxx"
+                        inputmode="tel"
+                        autocomplete="tel"
+                        class="reg-input {{ $errors->has('phone') ? 'is-error' : '' }}"
+                        required
+                    >
+                    <p id="phoneError" class="reg-error" role="alert">@error('phone'){{ $message }}@enderror</p>
                 </div>
 
-                <div>
-                    <label for="password" class="auth-label">Password</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/></svg>
+                <div class="reg-field">
+                    <label for="password" class="reg-label">Kata Sandi</label>
+                    <div class="reg-input-wrap {{ $errors->has('password') ? 'is-error' : '' }}">
                         <input
                             id="password"
                             type="password"
                             name="password"
-                            placeholder="Buat Password"
+                            placeholder="Minimal 8 karakter"
                             autocomplete="new-password"
+                            class="reg-input-inner"
                             required
                         >
-                        <button type="button" class="auth-eye-btn" data-toggle-password="password" aria-label="Tampilkan password">
-                            <svg viewBox="0 0 24 24"><path d="M12 5c-5.2 0-9.3 3.4-10.8 7 1.5 3.6 5.6 7 10.8 7s9.3-3.4 10.8-7C21.3 8.4 17.2 5 12 5zm0 11.5a4.5 4.5 0 1 1 4.5-4.5 4.5 4.5 0 0 1-4.5 4.5z"/></svg>
+                        <button type="button" class="reg-toggle" data-target="password" aria-label="Tampilkan atau sembunyikan kata sandi" aria-pressed="false">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
                         </button>
                     </div>
+                    <p id="passwordError" class="reg-error" role="alert">@error('password'){{ $message }}@enderror</p>
                 </div>
 
-                <div>
-                    <label for="password_confirmation" class="auth-label">Konfirmasi Password</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/></svg>
+                <div class="reg-field">
+                    <label for="password_confirmation" class="reg-label">Konfirmasi Kata Sandi</label>
+                    <div class="reg-input-wrap {{ $errors->has('password_confirmation') ? 'is-error' : '' }}">
                         <input
                             id="password_confirmation"
                             type="password"
                             name="password_confirmation"
-                            placeholder="Ulangi Password"
+                            placeholder="Ulangi kata sandi"
                             autocomplete="new-password"
+                            class="reg-input-inner"
                             required
                         >
-                        <button type="button" class="auth-eye-btn" data-toggle-password="password_confirmation" aria-label="Tampilkan konfirmasi password">
-                            <svg viewBox="0 0 24 24"><path d="M12 5c-5.2 0-9.3 3.4-10.8 7 1.5 3.6 5.6 7 10.8 7s9.3-3.4 10.8-7C21.3 8.4 17.2 5 12 5zm0 11.5a4.5 4.5 0 1 1 4.5-4.5 4.5 4.5 0 0 1-4.5 4.5z"/></svg>
+                        <button type="button" class="reg-toggle" data-target="password_confirmation" aria-label="Tampilkan atau sembunyikan konfirmasi kata sandi" aria-pressed="false">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
                         </button>
                     </div>
+                    <p id="passwordConfirmationError" class="reg-error" role="alert">@error('password_confirmation'){{ $message }}@enderror</p>
                 </div>
 
-                <label class="auth-check" style="display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:#0f172a;cursor:pointer;">
-                    <input
-                        type="checkbox"
-                        name="terms"
-                        value="1"
-                        {{ old('terms') ? 'checked' : '' }}
-                        style="margin-top:2px;accent-color:#1677ff;"
-                        required
-                    >
-                    <span>Saya menyetujui syarat &amp; ketentuan serta kebijakan privasi klinik.</span>
+                <label class="reg-terms">
+                    <input type="checkbox" id="terms" name="terms" value="1" {{ old('terms') ? 'checked' : '' }}>
+                    <span>
+                        Saya menyetujui <a href="{{ route('terms') }}" target="_blank" rel="noopener">Syarat dan Ketentuan</a>
+                        serta <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Kebijakan Privasi</a>
+                        Klinik Pratama Tanjung.
+                    </span>
                 </label>
+                <p id="termsError" class="reg-error" role="alert">@error('terms'){{ $message }}@enderror</p>
 
-                <button type="submit" class="auth-submit">Registrasi</button>
+                <button type="submit" id="registerSubmitBtn" class="reg-btn">Daftar Sekarang</button>
             </form>
 
-            <p class="auth-foot">Sudah punya akun? <a href="{{ route('login') }}">Login.</a></p>
-        </div>
+            <p class="reg-footer">
+                Sudah punya akun? <a href="{{ route('login') }}">Login</a>
+            </p>
+        </section>
     </main>
 
-    <script src="{{ asset('js/auth.js') }}?v={{ file_exists(public_path('js/auth.js')) ? filemtime(public_path('js/auth.js')) : time() }}"></script>
+    <script src="{{ asset('js/auth-register.js') }}?v={{ $jsVer }}"></script>
 </body>
 </html>

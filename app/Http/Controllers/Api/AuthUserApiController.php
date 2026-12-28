@@ -3,14 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-<<<<<<< HEAD
-use Illuminate\Http\Request;
-
-class AuthUserApiController extends Controller
-{
-    //
-}
-=======
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\StoreUserRequest;
@@ -170,4 +162,3 @@ class AuthUserApiController extends Controller
         ]);
     }
 }
->>>>>>> origin/feat/login_register

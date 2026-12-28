@@ -2,57 +2,48 @@
 
 namespace App\Http\Requests;
 
-<<<<<<< HEAD
-use Illuminate\Contracts\Validation\ValidationRule;
-=======
->>>>>>> origin/feat/login_register
 use Illuminate\Foundation\Http\FormRequest;
 
 class VerifyOtpRequest extends FormRequest
 {
-<<<<<<< HEAD
-    /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
-    public function rules(): array
-    {
-        return [
-            //
-        ];
-    }
-}
-=======
     public function authorize(): bool
     {
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $code = $this->input('code');
+
+        if (is_array($code)) {
+            $code = implode('', $code);
+        } elseif (is_string($code) && $code !== '') {
+            $code = preg_replace('/\D/', '', $code);
+        } elseif ($this->has('otp')) {
+            $otp = $this->input('otp');
+            $code = is_array($otp)
+                ? implode('', $otp)
+                : preg_replace('/\D/', '', (string) $otp);
+        }
+
+        $this->merge([
+            'code' => $code,
+        ]);
+    }
+
     public function rules(): array
     {
         return [
-            'otp'   => ['required', 'array', 'size:4'],
-            'otp.*' => ['required', 'digits:1'],
+            'email' => ['nullable', 'email'],
+            'code'  => ['required', 'digits:4'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'otp.required'   => 'Kode OTP 4-digit wajib diisi.',
-            'otp.size'       => 'Kode OTP harus terdiri dari 4 digit.',
-            'otp.*.required' => 'Semua kotak OTP wajib diisi.',
-            'otp.*.digits'   => 'Setiap kotak OTP harus berupa 1 angka.',
+            'code.required' => 'Kode OTP 4-digit wajib diisi.',
+            'code.digits'   => 'Kode OTP harus 4 digit angka.',
         ];
     }
 }
->>>>>>> origin/feat/login_register

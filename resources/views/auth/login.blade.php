@@ -3,46 +3,56 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Login - Klinik Pratama Tanjung</title>
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ file_exists(public_path('css/auth.css')) ? filemtime(public_path('css/auth.css')) : time() }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    @php
+        $cssPath = public_path('css/auth-login.css');
+        $jsPath = public_path('js/auth-login.js');
+        $cssVer = file_exists($cssPath) ? filemtime($cssPath) : time();
+        $jsVer = file_exists($jsPath) ? filemtime($jsPath) : time();
+    @endphp
+    <link rel="stylesheet" href="{{ asset('css/auth-login.css') }}?v={{ $cssVer }}">
 </head>
-<body class="auth-clean-body">
-    <main class="phone-frame phone-frame--login">
-        <div class="phone-decor" aria-hidden="true">
-            <svg class="steth-bg steth-bg--1" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--2" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--3" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--4" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--5" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-        </div>
-
-        <div class="phone-content">
-            <div class="login-avatar-circle">
-                <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12zm0 2.25c-3.3 0-8.5 1.7-8.5 4.8V21h17v-1.95c0-3.1-5.2-4.8-8.5-4.8z"/></svg>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-label="Form Login">
+            <div class="avatar-circle" aria-hidden="true">
+                <svg class="avatar-icon" width="82" height="82" viewBox="0 0 120 120" fill="none">
+                    <circle cx="60" cy="40" r="22" fill="#0b1320"/>
+                    <path d="M18 106c2-24 20-38 42-38s40 14 42 38H18z" fill="#0b1320"/>
+                </svg>
             </div>
 
-            <h1 class="auth-h1 auth-h1--center">Selamat datang</h1>
-            <p class="auth-sub auth-sub--center">Silahkan login untuk melanjutkan</p>
+            <header class="login-header">
+                <h1 class="login-title">Selamat datang</h1>
+                <p class="login-subtitle">Silahkan login untuk melanjutkan</p>
+            </header>
 
-            @if (session('status'))
-                <div class="auth-flash auth-flash--ok">{{ session('status') }}</div>
-            @endif
-            @if (session('success'))
-                <div class="auth-flash auth-flash--ok">{{ session('success') }}</div>
-            @endif
-            @if (session('info'))
-                <div class="auth-flash auth-flash--info">{{ session('info') }}</div>
-            @endif
-            @if ($errors->any())
-                <div class="auth-flash auth-flash--err">{{ $errors->first() }}</div>
+            @if (session('success') || session('status'))
+                <div class="alert-success" role="status">
+                    {{ session('success') ?? session('status') }}
+                </div>
             @endif
 
-            <form id="loginForm" action="{{ route('login.process') }}" method="POST" class="auth-form" autocomplete="off" novalidate>
+            @if ($errors->any() && !$errors->has('username') && !$errors->has('password'))
+                <div class="alert-error" role="alert">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <form id="loginForm" action="{{ route('login.process') }}" method="POST" class="login-form" novalidate>
                 @csrf
-                <div>
-                    <label for="username" class="auth-label">Username</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-8 1.5-8 4.5V21h16v-2.5c0-3-4.7-4.5-8-4.5z"/></svg>
+
+                <div class="field-group">
+                    <label for="username" class="field-label">Username</label>
+                    <div class="input-box {{ $errors->has('username') ? 'is-error' : '' }}">
+                        <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <circle cx="12" cy="8" r="3.5"/>
+                            <path d="M5 19.5c1.5-3.2 4.2-4.8 7-4.8s5.5 1.6 7 4.8" stroke-linecap="round"/>
+                        </svg>
                         <input
                             id="username"
                             type="text"
@@ -50,19 +60,21 @@
                             value="{{ old('username') }}"
                             placeholder="Masukan Username"
                             autocomplete="username"
-                            autocapitalize="none"
-                            autocorrect="off"
-                            spellcheck="false"
                             required
-                            autofocus
                         >
                     </div>
+                    <p id="usernameError" class="field-error" role="alert">
+                        @error('username'){{ $message }}@enderror
+                    </p>
                 </div>
 
-                <div>
-                    <label for="password" class="auth-label">Password</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24"><path d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V7z"/></svg>
+                <div class="field-group">
+                    <label for="password" class="field-label">Password</label>
+                    <div class="input-box {{ $errors->has('password') ? 'is-error' : '' }}">
+                        <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="5" y="11" width="14" height="9" rx="2.5"/>
+                            <path d="M8.5 11V8a3.5 3.5 0 017 0v3" stroke-linecap="round"/>
+                        </svg>
                         <input
                             id="password"
                             type="password"
@@ -71,34 +83,36 @@
                             autocomplete="current-password"
                             required
                         >
-                        <button type="button" class="auth-eye-btn" data-toggle-password="password" aria-label="Tampilkan password">
-                            <svg viewBox="0 0 24 24"><path d="M12 5c-5.2 0-9.3 3.4-10.8 7 1.5 3.6 5.6 7 10.8 7s9.3-3.4 10.8-7C21.3 8.4 17.2 5 12 5zm0 11.5a4.5 4.5 0 1 1 4.5-4.5 4.5 4.5 0 0 1-4.5 4.5z"/></svg>
+                        <button
+                            type="button"
+                            id="togglePassword"
+                            class="toggle-btn"
+                            aria-label="Tampilkan atau sembunyikan password"
+                            aria-pressed="false"
+                        >
+                            <svg id="eyeIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5-9.5-6.5-9.5-6.5z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
                         </button>
                     </div>
-                    @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="auth-forgot">Forgot Password?</a>
-                    @endif
+                    <p id="passwordError" class="field-error" role="alert">
+                        @error('password'){{ $message }}@enderror
+                    </p>
+                    <div class="forgot-wrap">
+                        <a href="{{ route('password.request') }}" class="forgot-link">Forgot Password?</a>
+                    </div>
                 </div>
 
-                <button type="submit" class="auth-submit">Login</button>
+                <button type="submit" id="submitBtn" class="btn-login">Login</button>
             </form>
 
-            <p class="auth-foot">Belum punya akun? <a href="{{ route('register') }}">Registrasi.</a></p>
-        </div>
+            <p class="register-hint">
+                Belum punya akun? <a href="{{ route('register') }}" class="register-link">Registrasi.</a>
+            </p>
+        </section>
     </main>
 
-    <script>
-        window.addEventListener("pageshow", () => {
-            const username = document.getElementById("username");
-            const password = document.getElementById("password");
-            if (username && !@json((bool) old('username'))) {
-                username.value = "";
-            }
-            if (password) {
-                password.value = "";
-            }
-        });
-    </script>
-    <script src="{{ asset('js/auth.js') }}?v={{ file_exists(public_path('js/auth.js')) ? filemtime(public_path('js/auth.js')) : time() }}"></script>
+    <script src="{{ asset('js/auth-login.js') }}?v={{ $jsVer }}"></script>
 </body>
 </html>

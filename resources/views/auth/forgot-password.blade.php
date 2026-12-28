@@ -4,78 +4,49 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lupa Password - Klinik Pratama Tanjung</title>
-    <style>svg { max-width: 48px; max-height: 48px; }</style>
-    <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ file_exists(public_path('css/auth.css')) ? filemtime(public_path('css/auth.css')) : time() }}">
-    <style>
-        .forgot-hero {
-            margin: 54px auto 18px;
-            width: 98px;
-            height: 98px;
-            border-radius: 50%;
-            background: #ffffff;
-            display: grid;
-            place-items: center;
-            box-shadow: 0 12px 24px rgba(30, 64, 175, 0.14);
-        }
-        .forgot-hero svg {
-            width: 46px;
-            height: 46px;
-            fill: #1677ff;
-        }
-        .forgot-submit-wrap {
-            margin-top: 8px;
-        }
-        .forgot-footer {
-            margin-top: auto;
-            padding-top: 28px;
-            text-align: center;
-            font-size: 0.82rem;
-            color: #1e293b;
-        }
-        .forgot-footer a {
-            color: #0f5fd4;
-            font-weight: 700;
-            text-decoration: none;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/auth-forgot-password.css') }}?v={{ file_exists(public_path('css/auth-forgot-password.css')) ? filemtime(public_path('css/auth-forgot-password.css')) : time() }}">
 </head>
-<body class="auth-clean-body">
-    <main class="phone-frame phone-frame--verify">
-        <div class="phone-decor" aria-hidden="true">
-            <svg class="steth-bg steth-bg--1" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-            <svg class="steth-bg steth-bg--2" viewBox="0 0 64 64"><path d="M16 8v14a14 14 0 0 0 28 0V8h-6v14a8 8 0 0 1-16 0V8h-6zm26 26a10 10 0 0 0 20 0v-6h-6v6a4 4 0 0 1-8 0v-6h-6v6z"/></svg>
-        </div>
-
-        <div class="phone-content">
-            <div class="forgot-hero" aria-hidden="true">
-                <svg viewBox="0 0 24 24">
-                    <path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+<body>
+    <main class="login-page">
+        <section class="login-card forgot-card" aria-label="Form Lupa Password">
+            <div class="avatar-circle forgot-avatar" aria-hidden="true">
+                <svg class="avatar-icon" viewBox="0 0 120 120" fill="none">
+                    <rect x="28" y="54" width="64" height="46" rx="14" fill="#0b1320"/>
+                    <path d="M40 54V38a20 20 0 0140 0v16" stroke="#0b1320" stroke-width="11" stroke-linecap="round"/>
+                    <circle cx="60" cy="74" r="7" fill="#ffffff"/>
+                    <path d="M60 77v11" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
                 </svg>
             </div>
 
-            <h1 class="auth-h1 auth-h1--center">Lupa Password?</h1>
-            <p class="auth-sub auth-sub--center">
-                Masukkan email yang terdaftar pada akun Anda. Kami akan mengirimkan instruksi untuk me-reset password.
-            </p>
+            <header class="login-header">
+                <h1 class="login-title">Lupa Password</h1>
+                <p class="login-subtitle">Masukkan email terdaftar untuk menerima tautan atau kode reset</p>
+            </header>
 
-            @if (session('status'))
-                <div class="auth-flash auth-flash--ok">{{ session('status') }}</div>
+            @if (session('status') || session('success'))
+                <div class="alert-success" role="status">
+                    {{ session('status') ?? session('success') }}
+                </div>
             @endif
-            @if (session('info'))
-                <div class="auth-flash auth-flash--info">{{ session('info') }}</div>
-            @endif
+
             @if ($errors->any())
-                <div class="auth-flash auth-flash--err">{{ $errors->first() }}</div>
+                <div class="alert-error" role="alert">
+                    Periksa kembali email yang kamu masukkan.
+                </div>
             @endif
 
-            <form action="{{ Route::has('password.email') ? route('password.email') : url('/forgot-password') }}" method="POST" class="auth-form" novalidate>
+            <form id="forgotPasswordForm" action="{{ route('password.email') }}" method="POST" class="login-form" novalidate>
                 @csrf
 
-                <div>
-                    <label for="email" class="auth-label">Email</label>
-                    <div class="auth-input-box">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+                <div class="field-group">
+                    <label for="email" class="field-label">Email</label>
+                    <div class="input-box {{ $errors->has('email') ? 'is-error' : '' }}">
+                        <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/>
+                            <path d="M4.5 7l7.5 6 7.5-6" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         <input
                             id="email"
@@ -85,20 +56,22 @@
                             placeholder="Masukan Email Terdaftar"
                             autocomplete="email"
                             required
-                            autofocus
                         >
                     </div>
+                    <p id="emailError" class="field-error">
+                        @error('email') {{ $message }} @enderror
+                    </p>
                 </div>
 
-                <div class="forgot-submit-wrap">
-                    <button type="submit" class="auth-submit">Kirim Link Reset</button>
-                </div>
+                <button type="submit" id="forgotSubmitBtn" class="btn-login">Kirim Tautan Reset</button>
             </form>
 
-            <div class="forgot-footer">
-                <a href="{{ route('login') }}">&larr; Kembali ke Login</a>
-            </div>
-        </div>
+            <p class="register-hint">
+                Sudah ingat password? <a href="{{ route('login') }}" class="register-link">Kembali ke Login.</a>
+            </p>
+        </section>
     </main>
+
+    <script src="{{ asset('js/auth-forgot-password.js') }}?v={{ file_exists(public_path('js/auth-forgot-password.js')) ? filemtime(public_path('js/auth-forgot-password.js')) : time() }}"></script>
 </body>
 </html>

@@ -2,90 +2,58 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
-<<<<<<< Updated upstream
-use App\Models\Notification;
-=======
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\VerifyOtpRequest;
->>>>>>> origin/feat/login_register
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-<<<<<<< HEAD
-    public function showLogin(): View
-    {
-        return view('auth.login');
-    }
-
-    public function login(Request $request): RedirectResponse
-    {
-        $request->merge([
-            'login' => $request->input('login') ?? $request->input('email') ?? $request->input('username'),
-        ]);
-
-        $credentials = $request->validate([
-            'login' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'string'],
-        ], [
-            'login.required' => 'Email atau NIK wajib diisi.',
-            'password.required' => 'Kata sandi wajib diisi.',
-        ]);
-
-        $loginValue = trim($credentials['login']);
-        $field = filter_var($loginValue, FILTER_VALIDATE_EMAIL)
-            ? 'email'
-            : (is_numeric($loginValue) ? 'nik' : 'name');
-
-        if (Auth::attempt([$field => $loginValue, 'password' => $credentials['password']], $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
-            $user = $request->user();
-            if ($user->role === 'petugas') {
-                return redirect()->route('admin.dashboard')->with('success', 'Selamat datang kembali, ' . $user->name . '.');
-            }
-
-            return redirect()->route('pasien.dashboard')->with('success', 'Selamat datang, ' . $user->name . '.');
-        }
-
-        return back()
-            ->withInput($request->only('login'))
-            ->withErrors(['login' => 'Identitas atau kata sandi tidak valid. Silakan coba lagi.']);
-    }
-
-    public function showRegister(): View
-=======
     public function showRegister()
->>>>>>> origin/feat/login_register
     {
         return view('auth.register');
     }
 
     public function processRegister(RegisterRequest $request)
     {
-        $otp = (string) rand(1000, 9999);
+        $email = strtolower(trim((string) $request->email));
+        $otp = $this->generateUniqueOtp();
+
+        $rawUsername = trim((string) ($request->username ?? ''));
+        $baseUsername = Str::slug(
+            $rawUsername !== '' ? $rawUsername : Str::before($email, '@'),
+            ''
+        );
+        $baseUsername = $baseUsername !== '' ? $baseUsername : 'user';
+
+        $username = $baseUsername;
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . random_int(100, 9999);
+        }
 
         $user = User::create([
             'name'     => trim((string) $request->name),
-            'username' => trim((string) $request->username),
-            'email'    => strtolower(trim((string) $request->email)),
+            'username' => $username,
+            'nik'      => $request->filled('nik') ? trim((string) $request->nik) : null,
+            'email'    => $email,
             'phone'    => trim((string) $request->phone),
-            'password' => $request->password,
+            'password' => Hash::make((string) $request->password),
             'otp_code' => $otp,
         ]);
 
         session(['verify_email' => $user->email]);
 
         return redirect()->route('verify.email')
-            ->with('info', "Kode OTP simulasi Anda adalah: $otp");
+            ->with('verify_email', $user->email)
+            ->with('otp_code', $otp)
+            ->with('info', "Kode OTP simulasi Anda adalah: {$otp}");
     }
 
     public function showVerify()
@@ -100,20 +68,33 @@ class AuthController extends Controller
             return redirect()->route('register');
         }
 
+        $otpCode = session('otp_code') ?? $user->otp_code;
+
         return view('auth.verify', [
+            'email'       => $email,
             'verifyEmail' => $email,
-            'otpCode'     => $user->otp_code,
+            'otpCode'     => $otpCode,
         ]);
     }
 
     public function processVerify(VerifyOtpRequest $request)
     {
-        $inputOtp = implode('', $request->otp);
-        $email    = session('verify_email');
-        $user     = User::where('email', $email)->first();
+        $rawOtp = $request->input('code');
+        if (is_array($rawOtp)) {
+            $inputOtp = implode('', $rawOtp);
+        } elseif (is_string($rawOtp) && $rawOtp !== '') {
+            $inputOtp = preg_replace('/\D/', '', $rawOtp);
+        } else {
+            $inputOtp = implode('', (array) $request->input('otp', []));
+        }
 
-        if (!$user || $user->otp_code !== $inputOtp) {
-            return back()->withErrors(['otp' => 'Kode verifikasi 4-digit salah!']);
+        $email = strtolower(trim((string) ($request->input('email') ?: session('verify_email'))));
+        $user = User::where('email', $email)->first();
+
+        if (!$user || !$user->otp_code || !hash_equals((string) $user->otp_code, (string) $inputOtp)) {
+            return back()
+                ->withInput()
+                ->withErrors(['code' => 'Kode verifikasi 4-digit salah!']);
         }
 
         $user->update([
@@ -121,25 +102,30 @@ class AuthController extends Controller
             'otp_code'          => null,
         ]);
 
-        session()->forget('verify_email');
+        session()->forget(['verify_email', 'otp_code']);
 
         return redirect()->route('login')
             ->with('success', 'Email berhasil diverifikasi! Silakan login.');
     }
 
-    public function resendOtp()
+    public function resendOtp(Request $request)
     {
-        $email = session('verify_email');
-        $user  = User::where('email', $email)->first();
+        $email = strtolower(trim((string) ($request->input('email') ?: session('verify_email'))));
+        $user = User::where('email', $email)->first();
 
         if (!$user) {
             return redirect()->route('register');
         }
 
-        $otp = (string) rand(1000, 9999);
+        $otp = $this->generateUniqueOtp($user->otp_code);
         $user->update(['otp_code' => $otp]);
 
-        return back()->with('info', "Kode OTP baru dikirim: $otp");
+        session(['verify_email' => $user->email]);
+
+        return redirect()->route('verify.email')
+            ->with('verify_email', $user->email)
+            ->with('otp_code', $otp)
+            ->with('info', "Kode OTP baru dikirim: {$otp}");
     }
 
     public function showLogin()
@@ -169,12 +155,20 @@ class AuthController extends Controller
             ? User::where('email', $normalizedLogin)->first()
             : User::where('username', $normalizedLogin)
                 ->orWhere('name', $normalizedLogin)
+                ->orWhere('nik', $normalizedLogin)
                 ->first();
 
         if ($user && is_null($user->email_verified_at)) {
+            $otp = $user->otp_code ?: $this->generateUniqueOtp();
+            if (!$user->otp_code) {
+                $user->update(['otp_code' => $otp]);
+            }
+
             session(['verify_email' => $user->email]);
 
             return redirect()->route('verify.email')
+                ->with('verify_email', $user->email)
+                ->with('otp_code', $otp)
                 ->with('info', 'Akun belum diverifikasi. Masukkan kode OTP.');
         }
 
@@ -183,6 +177,16 @@ class AuthController extends Controller
         if ($passwordValid) {
             Auth::login($user, $request->boolean('remember'));
             $request->session()->regenerate();
+
+            if (($user->role ?? null) === 'petugas' && Route::has('admin.dashboard')) {
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', 'Selamat datang kembali, ' . $user->name . '.');
+            }
+
+            if (Route::has('pasien.dashboard')) {
+                return redirect()->intended(route('pasien.dashboard'))
+                    ->with('success', 'Selamat datang, ' . $user->name . '.');
+            }
 
             return redirect()->intended(route('dashboard'));
         }
@@ -224,12 +228,19 @@ class AuthController extends Controller
         ])->with('status', 'Silakan masukkan password baru untuk akunmu.');
     }
 
-    public function showResetPasswordForm(Request $request, string $token)
+    public function showResetPasswordForm(Request $request, ?string $token = null)
     {
+        $token = $token ?? (string) $request->query('token', '');
         $email = strtolower(trim((string) $request->query('email', old('email', ''))));
-        $record = $email !== ''
-            ? DB::table('password_reset_tokens')->where('email', $email)->first()
-            : null;
+
+        if ($token === '' || $email === '') {
+            return view('auth.reset-password', [
+                'token' => $token,
+                'email' => $email,
+            ]);
+        }
+
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
 
         if (!$record || !Hash::check($token, $record->token)) {
             return redirect()->route('password.request')
@@ -284,7 +295,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $email)->firstOrFail();
         $user->forceFill([
-            'password' => $request->password,
+            'password' => Hash::make((string) $request->password),
         ])->save();
 
         DB::table('password_reset_tokens')->where('email', $email)->delete();
@@ -301,15 +312,16 @@ class AuthController extends Controller
 
         return redirect()->route('login');
     }
-<<<<<<< HEAD
-=======
-use Illuminate\Http\Request;
 
-class AuthController extends Controller
-{
-    //
->>>>>>> Stashed changes
+    private function generateUniqueOtp(?string $previousOtp = null): string
+    {
+        $otp = (string) random_int(1000, 9999);
+
+        if ($previousOtp !== null && $otp === $previousOtp) {
+            $base = (int) $previousOtp;
+            $otp = (string) ((($base - 1000 + random_int(1, 8999)) % 9000) + 1000);
+        }
+
+        return $otp;
+    }
 }
-=======
-}
->>>>>>> origin/feat/login_register
