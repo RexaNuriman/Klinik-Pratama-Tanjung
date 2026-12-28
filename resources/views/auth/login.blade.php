@@ -33,7 +33,6 @@
             flex-direction: column;
             justify-content: space-between;
         }
-        /* Dekorasi stetoskop samar di latar belakang sesuai prototype */
         .deco-stetho {
             position: absolute;
             font-size: 56px;
@@ -239,15 +238,15 @@
                 @csrf
 
                 <div class="field-wrap">
-                    <label class="field-label" for="username">Username</label>
+                    <label class="field-label" for="login">Username / Email / NIK</label>
                     <div class="input-pill">
                         <span class="ico">&#128100;</span>
                         <input
-                            id="username"
+                            id="login"
                             type="text"
-                            name="username"
-                            value="{{ old('username', old('email')) }}"
-                            placeholder="Masukan Username"
+                            name="login"
+                            value="{{ old('login', old('username', old('email'))) }}"
+                            placeholder="Masukan Username, Email, atau NIK"
                             required
                             autofocus
                         >
