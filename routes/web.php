@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/explore', 'explore')->name('explore');
         Route::get('/bookings', 'cekAntrean')->name('bookings');
         Route::get('/cek-antrean', 'cekAntrean')->name('cek-antrean');
+        Route::get('/appointment', 'appointment')->name('appointment');
         Route::get('/success', 'success')->name('success');
         Route::get('/riwayat', 'riwayat')->name('riwayat');
         Route::get('/profile', 'profile')->name('profile');
