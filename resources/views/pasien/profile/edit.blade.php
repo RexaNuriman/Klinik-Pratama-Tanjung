@@ -581,7 +581,48 @@
             </div>
         @endif
 
-        @if ($viewMode === 'data-diri')
+        @if ($viewMode === 'menu')
+            <a href="{{ route('pasien.profile.edit', ['view' => 'data-diri']) }}" class="menu-card">
+                <div class="menu-left">
+                    <div class="menu-ico" style="color:#14365d;">&#128100;</div>
+                    <div>
+                        <div class="menu-title">Data Diri</div>
+                        <div class="menu-sub">NIK dan kontak pasien.</div>
+                    </div>
+                </div>
+                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
+            </a>
+
+            <a href="{{ route('pasien.profile.edit', ['view' => 'notifikasi']) }}" class="menu-card">
+                <div class="menu-left">
+                    <div class="menu-ico" style="color:#14365d;">&#128276;</div>
+                    <div>
+                        <div class="menu-title">Notifikasi</div>
+                        <div class="menu-sub">Status antrean dan informasi klinik.</div>
+                    </div>
+                </div>
+                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
+            </a>
+
+            <a href="{{ route('pasien.profile.edit', ['view' => 'keamanan']) }}" class="menu-card">
+                <div class="menu-left">
+                    <div class="menu-ico" style="color:#14365d;">&#128737;</div>
+                    <div>
+                        <div class="menu-title">Keamanan</div>
+                        <div class="menu-sub">Password, 2FA, dan aktivitas akun.</div>
+                    </div>
+                </div>
+                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
+            </a>
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="logout-card">
+                    <span>&#128682;</span>
+                    <span>Keluar</span>
+                </button>
+            </form>
+        @elseif ($viewMode === 'data-diri')
             <div class="status-strip">
                 <span style="font-weight:600; color:#486581;">Status Verifikasi</span>
                 <strong style="color:#0d7cf2;">{{ strtoupper($user->verification_status ?? 'pending') }}</strong>
@@ -856,175 +897,97 @@
 
                 <div class="activity-card">
                     <div>
-                        <div style="font-size:13px; font-weight:800; color:#14365d;">Ubah Password</div>
-                        <div style="font-size:10px; color:#627d98; margin-top:2px;">24 Nov 2025 &bull; 19:20 &bull; Purwokerto, Indonesia</div>
+                        <div style="font-size:13px; font-weight:800; color:#14365d;">Perbarui Profil</div>
+                        <div style="font-size:10px; color:#627d98; margin-top:2px;">22 Nov 2025 &bull; 09:15 &bull; Purwokerto, Indonesia</div>
                     </div>
                     <span class="act-tag">Windows 11</span>
                 </div>
-
-                <div class="activity-card activity-older">
-                    <div>
-                        <div style="font-size:13px; font-weight:800; color:#14365d;">Login Berhasil</div>
-                        <div style="font-size:10px; color:#627d98; margin-top:2px;">20 Nov 2025 &bull; 10:23 &bull; Bandung, Indonesia</div>
-                    </div>
-                    <span class="act-tag">MacBook Air</span>
-                </div>
-
-                <div class="activity-card activity-older">
-                    <div>
-                        <div style="font-size:13px; font-weight:800; color:#14365d;">Pendaftaran Antrean</div>
-                        <div style="font-size:10px; color:#627d98; margin-top:2px;">18 Nov 2025 &bull; 16:45 &bull; Klinik Pratama Tanjung</div>
-                    </div>
-                    <span class="act-tag">Web</span>
-                </div>
             </div>
-        @else
-            <a href="{{ route('pasien.profile.edit', ['view' => 'data-diri']) }}" class="menu-card">
-                <div class="menu-left">
-                    <div class="menu-ico" style="color:#6d28d9;">&#128100;</div>
-                    <div>
-                        <div class="menu-title">Data Diri</div>
-                        <div class="menu-sub">Lihat dan ubah informasi profile Anda</div>
-                    </div>
-                </div>
-                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
-            </a>
-
-            <a href="{{ route('pasien.profile.edit', ['view' => 'notifikasi']) }}" class="menu-card">
-                <div class="menu-left">
-                    <div class="menu-ico" style="color:#eab308;">&#128276;</div>
-                    <div>
-                        <div class="menu-title">Notifikasi</div>
-                        <div class="menu-sub">Informasi terbaru dan pengingat</div>
-                    </div>
-                </div>
-                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
-            </a>
-
-            <a href="{{ route('pasien.profile.edit', ['view' => 'keamanan']) }}" class="menu-card">
-                <div class="menu-left">
-                    <div class="menu-ico" style="color:#1e293b;">&#128737;</div>
-                    <div>
-                        <div class="menu-title">Keamanan</div>
-                        <div class="menu-sub">Ubah kata sandi &amp; keamanan akun Anda</div>
-                    </div>
-                </div>
-                <span style="color:#8fa1b3; font-size:18px;">&rsaquo;</span>
-            </a>
-
-            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
-                @csrf
-                <button type="submit" class="logout-card">
-                    <span style="color:#dc2626; font-size:18px;">&#8682;</span>
-                    <span>Keluar</span>
-                </button>
-            </form>
         @endif
     </div>
 
     <div class="bottom-nav-wrap">
         <nav class="bottom-nav">
-            <a href="{{ route('pasien.dashboard') }}" class="nav-item {{ request()->routeIs('pasien.dashboard') ? 'active' : '' }}">
+            <a href="{{ route('pasien.dashboard') }}" class="nav-item">
                 <span class="ico">&#127968;</span>
-                <span>Home</span>
+                <span>Beranda</span>
             </a>
-            <a href="{{ route('pasien.polis.index') }}" class="nav-item {{ request()->routeIs('pasien.polis.*') ? 'active' : '' }}">
-                <span class="ico">&#128205;</span>
-                <span>Explore</span>
+            <a href="{{ route('pasien.antreans.index') }}" class="nav-item">
+                <span class="ico">&#128203;</span>
+                <span>Antrean</span>
             </a>
-            <a href="{{ route('pasien.antreans.create') }}" class="nav-item {{ request()->routeIs('pasien.antreans.create') ? 'active' : '' }}">
-                <span class="ico">&#128197;</span>
-                <span>Bookings</span>
-            </a>
-            <a href="{{ route('pasien.antreans.index') }}" class="nav-item {{ request()->routeIs('pasien.antreans.index') ? 'active' : '' }}">
-                <span class="ico">&#128196;</span>
-                <span>Riwayat</span>
-            </a>
-            <a href="{{ route('pasien.profile.edit') }}" class="nav-item {{ request()->routeIs('pasien.profile.*') ? 'active' : '' }}">
+            <a href="{{ route('pasien.profile.edit') }}" class="nav-item active">
                 <span class="ico">&#128100;</span>
-                <span>Profile</span>
+                <span>Profil</span>
             </a>
         </nav>
     </div>
 
     <script>
-        let selected2faMethod = 'SMS';
-
         function togglePass(id) {
             const el = document.getElementById(id);
             if (!el) return;
             el.type = el.type === 'password' ? 'text' : 'password';
         }
 
+        let selectedMethod = 'SMS';
+        let activeMethod = 'SMS';
+        let is2faActive = true;
+
         function selectMethod(card) {
-            document.querySelectorAll('.method-card').forEach(c => {
-                c.classList.remove('active');
-                const dot = c.querySelector('.radio-dot');
+            document.querySelectorAll('.method-card').forEach(el => {
+                el.classList.remove('active');
+                const dot = el.querySelector('.radio-dot');
                 if (dot) {
                     dot.innerHTML = '&#9675;';
                     dot.style.color = '#94a3b8';
                 }
             });
             card.classList.add('active');
-            selected2faMethod = card.dataset.method || 'SMS';
-            const activeDot = card.querySelector('.radio-dot');
-            if (activeDot) {
-                activeDot.innerHTML = '&#9673;';
-                activeDot.style.color = '#0d7cf2';
+            const dot = card.querySelector('.radio-dot');
+            if (dot) {
+                dot.innerHTML = '&#9673;';
+                dot.style.color = '#0d7cf2';
             }
+            selectedMethod = card.dataset.method || 'SMS';
+        }
+
+        function update2faUi(message = '') {
+            const label = document.getElementById('activeMethodLabel');
+            const badge = document.getElementById('tfaBadge');
+            const btn = document.getElementById('toggle2faBtn');
+            const feedback = document.getElementById('tfaFeedback');
+
+            if (label) label.textContent = activeMethod;
+            if (badge) {
+                badge.textContent = is2faActive ? 'Aktif' : 'Nonaktif';
+                badge.className = is2faActive ? 'tfa-badge-on' : 'tfa-badge-off';
+            }
+            if (btn) btn.textContent = is2faActive ? 'Nonaktifkan' : 'Aktifkan';
+            if (feedback && message) {
+                feedback.textContent = message;
+                feedback.style.display = 'block';
+            }
+        }
+
+        function toggle2faStatus() {
+            is2faActive = !is2faActive;
+            update2faUi(is2faActive ? 'Verifikasi dua langkah diaktifkan.' : 'Verifikasi dua langkah dinonaktifkan.');
         }
 
         function applyMethodChange() {
-            const label = document.getElementById('activeMethodLabel');
-            const fb = document.getElementById('tfaFeedback');
-            if (label) label.textContent = selected2faMethod;
-            if (fb) {
-                fb.textContent = 'Metode verifikasi diubah ke: ' + selected2faMethod + '.';
-                fb.style.display = 'block';
-            }
+            activeMethod = selectedMethod;
+            is2faActive = true;
+            update2faUi('Metode verifikasi diubah ke ' + activeMethod + '.');
         }
 
-        let is2faOn = true;
-        function toggle2faStatus() {
-            is2faOn = !is2faOn;
-            const badge = document.getElementById('tfaBadge');
-            const btn = document.getElementById('toggle2faBtn');
-            const fb = document.getElementById('tfaFeedback');
-            if (!badge || !btn) return;
-            if (is2faOn) {
-                badge.textContent = 'Aktif';
-                badge.className = 'tfa-badge-on';
-                btn.textContent = 'Nonaktifkan';
-                if (fb) {
-                    fb.textContent = 'Verifikasi dua langkah diaktifkan.';
-                    fb.style.display = 'block';
-                }
-            } else {
-                badge.textContent = 'Nonaktif';
-                badge.className = 'tfa-badge-off';
-                btn.textContent = 'Aktifkan';
-                if (fb) {
-                    fb.textContent = 'Verifikasi dua langkah dinonaktifkan.';
-                    fb.style.display = 'block';
-                }
-            }
-        }
-
-        let showAllActivity = false;
+        let range30Days = false;
         function toggleRangeFilter() {
-            showAllActivity = !showAllActivity;
+            range30Days = !range30Days;
             const btn = document.getElementById('rangeFilterBtn');
-            document.querySelectorAll('.activity-older').forEach(item => {
-                item.style.display = showAllActivity ? 'flex' : 'none';
-            });
             if (btn) {
-                btn.innerHTML = showAllActivity ? '30 Hari Terakhir &#9662;' : '7 Hari Terakhir &#9662;';
+                btn.innerHTML = (range30Days ? '30 Hari Terakhir' : '7 Hari Terakhir') + ' &#9662;';
             }
-        }
-        if (document.getElementById('rangeFilterBtn')) {
-            document.querySelectorAll('.activity-older').forEach(item => {
-                item.style.display = 'none';
-            });
         }
     </script>
 </body>
